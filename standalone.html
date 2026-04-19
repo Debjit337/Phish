@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard — Standalone Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root { color-scheme: dark; --bg0:#0b0f14; --bg1:#121922; --bg2:#1a2330; --border:#2a3544; --text:#e8edf4; --muted:#8b9bb0; --accent:#3dd6c3; --warn:#f4a261; --danger:#e76f51; --ok:#2a9d8f; --font:"DM Sans",system-ui,sans-serif; --mono:"JetBrains Mono",monospace; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:var(--font); background:radial-gradient(1200px 600px at 10% -10%,#13202e,var(--bg0) 55%); color:var(--text); min-height:100vh; }
+    .wrap { max-width:1120px; margin:0 auto; padding:1.5rem 1.25rem 3rem; }
+    header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.5rem; }
+    .brand { display:flex; gap:.75rem; align-items:center; }
+    .mark { width:42px; height:42px; border-radius:10px; background:linear-gradient(135deg,var(--accent),#2563eb); display:grid; place-items:center; font-weight:700; font-size:.85rem; color:#041018; }
+    h1 { margin:0; font-size:1.35rem; }
+    .sub { margin:0; font-size:.8rem; color:var(--muted); }
+    .tabs { display:flex; flex-wrap:wrap; gap:.35rem; background:var(--bg1); border:1px solid var(--border); border-radius:999px; padding:.35rem; }
+    .tabs button { border:0; background:transparent; color:var(--muted); padding:.45rem .95rem; border-radius:999px; cursor:pointer; }
+    .tabs button.on { background:var(--bg2); color:var(--text); border:1px solid var(--border); }
+    .panel { background:linear-gradient(180deg,var(--bg1),var(--bg0)); border:1px solid var(--border); border-radius:12px; padding:1.25rem 1.35rem; margin-bottom:1rem; box-shadow:0 18px 50px rgba(0,0,0,.45); }
+    .panel h2 { margin:0 0 .5rem; font-size:1.1rem; }
+    .lead { margin:0 0 1rem; color:var(--muted); font-size:.95rem; }
+    textarea { width:100%; min-height:200px; resize:vertical; padding:.85rem 1rem; border-radius:10px; border:1px solid var(--border); background:var(--bg0); color:var(--text); font-family:var(--mono); font-size:.78rem; }
+    .row { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.65rem; align-items:center; }
+    select { flex:1; min-width:200px; padding:.55rem .75rem; border-radius:10px; border:1px solid var(--border); background:var(--bg2); color:var(--text); }
+    .btn { border:0; border-radius:10px; padding:.6rem 1.1rem; font-weight:600; cursor:pointer; background:linear-gradient(135deg,var(--accent),#38bdf8); color:#041018; font-family:inherit; }
+    .meter { height:12px; border-radius:999px; background:var(--bg0); border:1px solid var(--border); overflow:hidden; margin:.5rem 0; }
+    .meter > i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--ok),var(--warn),var(--danger)); transition:width .35s; }
+    .pills { display:flex; flex-wrap:wrap; gap:.5rem; margin:.5rem 0; }
+    .pill { font-family:var(--mono); font-size:.72rem; padding:.35rem .6rem; border-radius:8px; border:1px solid var(--border); background:var(--bg0); }
+    .pill.pass { border-color:#115e59; color:#5eead4; }
+    .pill.fail { border-color:#7f1d1d; color:#fca5a5; }
+    .bar { height:8px; border-radius:999px; background:var(--bg0); border:1px solid var(--border); overflow:hidden; margin-top:.35rem; }
+    .bar > i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--danger),var(--warn),var(--ok)); transition:width .35s; }
+    table { width:100%; border-collapse:collapse; font-size:.85rem; }
+    th, td { padding:.55rem .65rem; text-align:left; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-weight:500; font-size:.75rem; text-transform:uppercase; }
+    .tw { overflow:auto; border:1px solid var(--border); border-radius:10px; margin-top:.5rem; }
+    ul { color:var(--muted); font-size:.9rem; }
+    .hide { display:none !important; }
+    .tag { display:inline-block; font-size:.75rem; padding:.2rem .55rem; border-radius:999px; border:1px solid var(--border); margin-right:.35rem; color:var(--muted); }
+    .tier-high { border-color:#7f1d1d; background:rgba(231,111,81,.12); color:#fecaca; }
+    .tier-mid { border-color:#713f12; background:rgba(244,162,97,.12); color:#fde68a; }
+    .tier-low { border-color:#134e4a; background:rgba(42,157,143,.12); color:#99f6e4; }
+    pre.code { font-family:var(--mono); font-size:.78rem; color:var(--muted); white-space:pre-wrap; background:var(--bg0); border:1px solid var(--border); border-radius:10px; padding:.85rem 1rem; }
+    .pipe { display:grid; gap:.65rem; }
+    @media(min-width:700px){ .pipe { grid-template-columns:repeat(5,1fr); } }
+    .step { border:1px solid var(--border); border-radius:10px; padding:.75rem; background:var(--bg2); font-size:.82rem; }
+    .dis { font-size:.78rem; color:var(--muted); border-top:1px dashed var(--border); margin-top:1rem; padding-top:.75rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="mark">PG</div>
+        <div>
+          <h1>PhishGuard</h1>
+          <p class="sub">Standalone demo — no Node/npm required (open this file or host statically)</p>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs"></nav>
+    </header>
+    <div id="views"></div>
+  </div>
+  <script>
+    const SAMPLES = [
+      { id:"high", title:"High risk sample", raw:`From: "Security Alert" <noreply@paypa1-security.example>\nTo: user@company.com\nSubject: Urgent: verify your account immediately\nAuthentication-Results: mx.google.com; spf=fail smtp.mailfrom=noreply@paypa1-security.example; dkim=fail header.d=paypa1-security.example; dmarc=fail header.from=paypa1-security.example\n\nYour account has been suspended. Click here to verify within 24 hours.\n\nhttps://bit.ly/verify-now-secure-update\n`},
+      { id:"med", title:"Medium — marketing", raw:`From: Deals Newsletter <news@mailer.example.org>\nTo: user@company.com\nSubject: Invoice attached — limited offer\nAuthentication-Results: mx.google.com; spf=pass smtp.mailfrom=news@mailer.example.org; dkim=pass header.d=mailer.example.org; dmarc=neutral header.from=mailer.example.org\n\nHello! Your invoice is ready.\n\nhttps://track.mailer.example.org/c/abc\nhttps://track.mailer.example.org/c/def\n`},
+      { id:"low", title:"Low — aligned mail", raw:`From: IIIT Kottayam <noreply@iiitkottayam.ac.in>\nTo: student@iiitkottayam.ac.in\nSubject: Course registration reminder\nAuthentication-Results: mx.google.com; spf=pass smtp.mailfrom=iiitkottayam.ac.in; dkim=pass header.d=iiitkottayam.ac.in; dmarc=pass header.from=iiitkottayam.ac.in\n\nRoutine reminder. No payment links.\n\nhttps://www.iiitkottayam.ac.in/academics\n`}
+    ];
+    function fnv1a(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
+    function uf(seed,salt){ return (fnv1a(seed+salt)%10000)/10000; }
+    function parseAuth(t,key){ const m=t.match(new RegExp(key+"\\s*=\\s*(pass|fail|neutral|none|softfail|permerror)","i")); if(!m) return "none"; const v=m[1].toLowerCase(); if(v==="pass")return"pass"; if(v==="fail"||v==="permerror")return"fail"; return"neutral"; }
+    function extractUrls(text){ const out=new Set(); const re=/https?:\/\/[^\s<>)"']+/gi; let m; while((m=re.exec(text))){ try{ const u=new URL(m[0].replace(/[.,;]+$/,"")); out.add(u.hostname);}catch(e){}} return [...out]; }
+    function repHost(host){ const suspicious=/bit\.ly|tinyurl|paypa1|rnicrosoft|amaz0n/i.test(host); const age=/-verify|account-|-support$/i.test(host)?0.25:0; const u=uf(host,"urlrep"); const base=suspicious?0.12+u*0.18:0.62+u*0.34; const rep=Math.max(0.05,Math.min(0.98,base-age)); const depth=suspicious?(fnv1a(host+"d")%3)+1:fnv1a(host+"d")%2; return{rep,depth}; }
+    function analyzeEmail(raw){
+      const text=raw.trim(); const lower=text.toLowerCase();
+      let fromDomain="unknown";
+      const fm=text.match(/from:\s*[^\n<]*<([^>]+)>|from:\s*(\S+@\S+)/i);
+      if(fm){ const addr=(fm[1]||fm[2]||"").trim(); const at=addr.lastIndexOf("@"); if(at>0)fromDomain=addr.slice(at+1).toLowerCase(); }
+      const arLine=text.split(/\r?\n/).find(l=>/^authentication-results:/i.test(l))||"";
+      const authBlob=(arLine+" "+lower).toLowerCase();
+      const spf=parseAuth(authBlob,"spf"), dkim=parseAuth(authBlob,"dkim"), dmarc=parseAuth(authBlob,"dmarc");
+      const hosts=extractUrls(text);
+      const urls=hosts.slice(0,8).map(host=>{ const r=repHost(host); return{host,reputation:r.rep,redirectDepth:r.depth}; });
+      const urlWorst=urls.length?Math.min(...urls.map(u=>u.reputation)):0.85;
+      const authFail=[spf,dkim,dmarc].filter(x=>x==="fail").length;
+      const authNeu=[spf,dkim,dmarc].filter(x=>x==="neutral"||x==="none").length;
+      const urgency=(text.match(/\b(verify|urgent|immediately|suspended|locked|click here|wire transfer|invoice|password reset)\b/gi)||[]).length;
+      const lookalike=/paypa1|rnicrosoft|amaz0n|app1e|googIe/i.test(text)||/[^\x00-\x7F]/.test(fromDomain);
+      let snd=0.72; if(authFail>=2)snd-=0.35; if(authFail===1)snd-=0.15; if(lookalike)snd-=0.4;
+      if(/gmail\.com|outlook\.com|iiitkottayam\.ac\.in|iiitkottayam\.in/i.test(fromDomain))snd+=0.08;
+      snd+=(uf(text,"snd")-0.5)*0.08; snd=Math.max(0.05,Math.min(0.95,snd));
+      const phi=urgency*0.08+(urls.length>3?0.06:0)+(lookalike?0.2:0)+authFail*0.12+(1-urlWorst)*0.35+(1-snd)*0.25+authNeu*0.02;
+      const z=phi*2.4-0.35, T=1.15, risk=1/(1+Math.exp(-z/T));
+      const tier=risk>=0.65?"high":risk>=0.35?"medium":"low";
+      const rationale=[];
+      if(dmarc==="fail")rationale.push("DMARC alignment failed");
+      if(spf==="fail")rationale.push("SPF did not pass for the visible From domain");
+      if(dkim==="fail")rationale.push("DKIM verification failed or signature missing");
+      if(urlWorst<0.35)rationale.push("Low aggregate URL reputation (worst link)");
+      if(urgency>=2)rationale.push("Urgency or credential-harvest language patterns");
+      if(urls.some(u=>u.redirectDepth>=2))rationale.push("Redirect chain depth elevated on at least one URL");
+      if(lookalike)rationale.push("Possible look-alike or homograph domain in From/URL");
+      if(!rationale.length)rationale.push("Authentication signals and links appear broadly consistent");
+      return{messageId:"sha256:demo_"+fnv1a(text).toString(16).padStart(8,"0"),risk,tier,senderReputation:snd,urlReputationWorst:urlWorst,spf,dkim,dmarc,rationale,urls,fromDomain};
+    }
+    let tab="demo", raw=SAMPLES[0].raw, result=analyzeEmail(raw);
+    function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+    function render(){
+      document.getElementById("tabs").innerHTML=["overview","demo","architecture","evaluation"].map(t=>
+        `<button type="button" class="${tab===t?"on":""}" data-t="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join("");
+      document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();});
+      const v=document.getElementById("views");
+      if(tab==="overview"){
+        v.innerHTML=`<section class="panel"><h2>Project snapshot</h2><p class="lead"><strong>PhishGuard</strong> — phishing email detection with multi-signal reputation and calibrated risk (M.Tech Cyber Security, IIIT Kottayam).</p><ul><li>SPF / DKIM / DMARC summaries + URL reputation + fusion model (thesis).</li><li>This page mirrors the dashboard contract from Appendix A.</li></ul></section>
+        <section class="panel"><h2>Appendix A JSON</h2><pre class="code">{
+  "message_id": "sha256:...",
+  "risk": 0.82,
+  "tier": "high",
+  "sender_reputation": 0.21,
+  "url_reputation_worst": 0.15,
+  "spf": "pass",
+  "dkim": "fail",
+  "dmarc": "fail",
+  "rationale": ["DMARC fail","Low URL reputation","Urgency keywords"]
+}</pre></section>`;
+      } else if(tab==="demo"){
+        v.innerHTML=`<section class="panel"><h2>Analyze snippet</h2><p class="lead">Paste headers + body. Include <code style="color:var(--accent)">Authentication-Results</code> for auth badges.</p>
+        <textarea id="raw">${esc(raw)}</textarea><div class="row"><select id="sel">${SAMPLES.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join("")}</select><button class="btn" id="run">Run analysis</button></div></section>
+        <section class="panel" id="dash"></section>`;
+        document.getElementById("sel").value=SAMPLES.find(s=>s.raw===raw)?.id||SAMPLES[0].id;
+        document.getElementById("sel").onchange=e=>{const s=SAMPLES.find(x=>x.id===e.target.value); if(s){raw=s.raw; document.getElementById("raw").value=raw; result=analyzeEmail(raw); paintDash();}};
+        document.getElementById("raw").oninput=e=>raw=e.target.value;
+        document.getElementById("run").onclick=()=>{raw=document.getElementById("raw").value; result=analyzeEmail(raw); paintDash();};
+        paintDash();
+      } else if(tab==="architecture"){
+        v.innerHTML=`<section class="panel"><h2>Architecture</h2><p class="lead">Ingestion → auth → features → reputation → fusion → dashboard.</p><div class="pipe">${["Ingestion","Auth","Features","Reputation","UI"].map((t,i)=>`<div class="step"><strong>${t}</strong>${["IMAP/API","SPF/DKIM/DMARC","ϕ vectors","cached APIs","risk+rationale"][i]}</div>`).join("")}</div><h2 style="margin-top:1rem">Deployment</h2><pre class="code">Mailbox → PhishGuard → Threat intel → SOC (optional)</pre></section>`;
+      } else {
+        v.innerHTML=`<section class="panel"><h2>Evaluation (thesis tables)</h2><div class="tw"><table><thead><tr><th>Model</th><th>P</th><th>R</th><th>F1</th><th>FPRb</th></tr></thead><tbody>
+        <tr><td>B1 Reputation-only</td><td>0.905</td><td>0.672</td><td>0.772</td><td>0.005</td></tr>
+        <tr><td>B2 Content-only</td><td>0.881</td><td>0.751</td><td>0.811</td><td>0.008</td></tr>
+        <tr><td>B3 PhishGuard fusion</td><td>0.898</td><td>0.827</td><td>0.861</td><td>0.006</td></tr></tbody></table></div>
+        <h2 style="margin-top:1rem;font-size:1rem">Ablation</h2><div class="tw"><table><thead><tr><th>Variant</th><th>F1</th></tr></thead><tbody>
+        <tr><td>Full fusion</td><td>0.861</td></tr><tr><td>w/o URL reputation</td><td>0.819</td></tr><tr><td>w/o auth features</td><td>0.835</td></tr><tr><td>w/o body features</td><td>0.798</td></tr></tbody></table></div><p class="dis">Illustrative metrics per thesis disclaimer.</p></section>`;
+      }
+    }
+    function paintDash(){
+      const el=document.getElementById("dash"); if(!el) return;
+      const r=result, pct=Math.round(r.risk*100), tc=r.tier==="high"?"tier-high":r.tier==="medium"?"tier-mid":"tier-low";
+      el.innerHTML=`<h2>Dashboard</h2><span class="tag ${tc}">Tier: ${r.tier}</span><span class="tag">From: ${esc(r.fromDomain)}</span><span class="tag" style="font-family:var(--mono);font-size:.7rem">${esc(r.messageId)}</span>
+        <div class="meter"><i style="width:${pct}%"></i></div><p style="font-size:.85rem;color:var(--muted)">Calibrated risk: <strong>${r.risk.toFixed(2)}</strong></p>
+        <div class="pills">${["spf","dkim","dmarc"].map(k=>`<span class="pill ${r[k]}">${k.toUpperCase()}: ${r[k]}</span>`).join("")}</div>
+        <p style="font-size:.85rem;margin:.5rem 0 0">Sender reputation</p><div class="bar"><i style="width:${Math.round(r.senderReputation*100)}%"></i></div>
+        <p style="font-size:.85rem;margin:.75rem 0 0">URL reputation (worst)</p><div class="bar"><i style="width:${Math.round(r.urlReputationWorst*100)}%"></i></div>
+        <h3 style="margin:1rem 0 .35rem;font-size:.95rem">URLs</h3>${r.urls.length?`<div class="tw"><table><thead><tr><th>Host</th><th>Rep</th><th>Depth</th></tr></thead><tbody>${r.urls.map(u=>`<tr><td style="font-family:var(--mono);font-size:.78rem">${esc(u.host)}</td><td>${u.reputation.toFixed(2)}</td><td>${u.redirectDepth}</td></tr>`).join("")}</tbody></table></div>`:`<p class="lead">No URLs detected.</p>`}
+        <h3 style="margin:1rem 0 .35rem;font-size:.95rem">Rationale</h3><ul>${r.rationale.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="dis">Standalone heuristic for demo — not production TI.</p>`;
+    }
+    render();
+  </script>
+</body>
+</html>
